@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onchain News — Stream Overlays</title>
+<meta name="description" content="Live overlay pack for the daily Solana rundown. Ticker, board, coin card and lower third, all fed from the same data as the site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23e61919'/><path d='M5 8h22v4H5zm0 12h22v4H5z' fill='%230b0b0b'/></svg>">
+<style>
+:root{
+  --paper:#e9e7df;--ink:#0b0b0b;--line:#24231f;--red:#d51f1f;--green:#1f6b42;--muted:#6b6961;
+  --display:"Archivo Black",Impact,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--mono);
+  font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1220px;margin:0 auto;padding:0 20px 60px}
+a{color:inherit}
+
+header{padding:34px 0 22px;border-bottom:3px solid var(--ink);margin-bottom:26px}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h1{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.6rem);line-height:.86;
+  letter-spacing:-.03em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--red)}
+.lede{margin-top:16px;max-width:70ch;color:#3a3831}
+
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;
+  border-bottom:1px solid var(--line);margin-bottom:20px}
+.bar b{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+button{font:inherit;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  padding:8px 14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{background:#dedbd1}
+button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+/* A stand-in for his scene, so the overlay is judged in context rather than
+   floating on a blank page. Deliberately generic: it is not his layout. */
+.scene{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;
+  border:3px solid var(--ink);background:#10151c;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.mock{position:absolute;inset:0}
+.mock .grid{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(120,160,220,.09) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(120,160,220,.09) 1px,transparent 1px);
+  background-size:4% 8%}
+.mock .glow{position:absolute;inset:-20%;
+  background:radial-gradient(50% 45% at 30% 35%,rgba(43,120,220,.28),transparent 70%),
+             radial-gradient(45% 45% at 78% 62%,rgba(210,40,40,.18),transparent 70%)}
+.mock svg{position:absolute;inset:0;width:100%;height:100%}
+.mock .cam{position:absolute;right:3%;top:6%;width:20%;aspect-ratio:4/3;background:#1b222c;
+  border:2px solid rgba(255,255,255,.14);display:grid;place-items:center;
+  color:rgba(255,255,255,.28);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.mock .tag{position:absolute;left:3%;top:6%;color:rgba(255,255,255,.35);
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+
+.note{margin-top:14px;font-size:13px;color:var(--muted)}
+.url{display:inline-block;margin-top:10px;background:var(--ink);color:var(--paper);
+  padding:8px 12px;font-size:13px;word-break:break-all}
+
+h2{font-family:var(--display);font-size:1.5rem;text-transform:uppercase;
+  margin:44px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.card{background:#f3f1ea;padding:16px 18px}
+.card h3{font-family:var(--display);font-size:.95rem;text-transform:uppercase;margin-bottom:8px}
+.card p{font-size:13.5px;color:#3a3831}
+.card code{background:var(--ink);color:var(--paper);padding:2px 6px;font-size:12px;display:inline-block;margin-top:8px}
+ol.steps{margin:12px 0 0 20px}
+ol.steps li{margin-bottom:8px;font-size:14px}
+kbd{background:var(--ink);color:var(--paper);padding:1px 6px;font-size:12px;font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid rgba(36,35,31,.2)}
+th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+td code{font-size:12.5px;background:#e2dfd5;padding:2px 6px}
+footer{margin-top:46px;padding-top:16px;border-top:3px solid var(--ink);
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:640px){.bar{gap:6px}button{padding:7px 10px;font-size:11px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Stream pack · Solana daily rundown</div>
+    <h1>Onchain <em>News</em><br>Overlays</h1>
+    <p class="lede">Four overlays for OBS, all fed by the same data as the daily site. Nothing is drawn by hand each stream: the numbers refresh themselves while you are live, and the contract and QR come straight from the day's record.</p>
+  </header>
+
+  <div class="bar">
+    <b>Preview</b>
+    <button data-mode="ticker" aria-pressed="true">Ticker</button>
+    <button data-mode="board&amp;max=6" aria-pressed="false">Board</button>
+    <button data-mode="card" aria-pressed="false">Coin card</button>
+    <button data-mode="lower3" aria-pressed="false">Lower third</button>
+    <button data-mode="card&amp;rotate=4" aria-pressed="false">Auto-rotate</button>
+    <button id="side" aria-pressed="false">Flip side</button>
+  </div>
+
+  <div class="scene">
+    <div class="mock">
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <svg viewBox="0 0 800 450" preserveAspectRatio="none" aria-hidden="true">
+        <polyline fill="none" stroke="rgba(120,200,150,.55)" stroke-width="2"
+          points="0,330 60,318 120,336 180,300 240,308 300,262 360,276 420,214 480,232 540,168 600,190 660,132 720,158 800,96"/>
+        <polyline fill="none" stroke="rgba(120,200,150,.14)" stroke-width="26" stroke-linejoin="round"
+          points="0,330 60,318 120,336 180,300 240,308 300,262 360,276 420,214 480,232 540,168 600,190 660,132 720,158 800,96"/>
+      </svg>
+      <span class="tag">Stream scene — placeholder</span>
+      <div class="cam">Cam</div>
+    </div>
+    <iframe id="frame" title="Overlay preview"></iframe>
+  </div>
+  <p class="note">The background is a placeholder for his scene. Everything above it is the real overlay, running on a real day's data — the same file OBS loads. It is transparent, so only the panel is composited over the stream.</p>
+
+  <h2>The four looks</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Ticker</h3>
+      <p>A strip along the bottom with the day's runners, their multiple and market cap, plus a flag when something is worth knowing. Safe to leave up for the whole stream.</p>
+      <code>?mode=ticker</code>
+    </div>
+    <div class="card">
+      <h3>Board</h3>
+      <p>The leaderboard as a panel, biggest run first, with a red chip when tracked wallets were in the coin. For the segment where you go through the day.</p>
+      <code>?mode=board&amp;max=8</code>
+    </div>
+    <div class="card">
+      <h3>Coin card</h3>
+      <p>One coin, large. Contract in full, a QR the chat can scan to open it, market cap, one-hour move, liquidity, age, risk flags and which wallets bought.</p>
+      <code>?mode=card&amp;coin=WOFL</code>
+    </div>
+    <div class="card">
+      <h3>Lower third</h3>
+      <p>A slim bar for while you are talking about one name, with the shortened contract and its own QR. Leaves the frame clear.</p>
+      <code>?mode=lower3</code>
+    </div>
+  </div>
+
+  <h2>Putting it in OBS</h2>
+  <ol class="steps">
+    <li><b>Sources</b> → <kbd>+</kbd> → <b>Browser</b>.</li>
+    <li>Paste one of the URLs below into <b>URL</b>.</li>
+    <li>Set <b>Width</b> and <b>Height</b> to your canvas size — 1920 × 1080, or 2560 × 1440.</li>
+    <li>Tick <b>Shutdown source when not visible</b> and <b>Refresh browser when scene becomes active</b>.</li>
+    <li>Add one source per look, then show and hide them like any other source.</li>
+  </ol>
+  <p class="note">Switching scenes is the control — there is no second app to run and nothing to log into.</p>
+
+  <h2>Options</h2>
+  <table>
+    <tr><th>Add to the URL</th><th>What it does</th></tr>
+    <tr><td><code>&amp;coin=WOFL</code></td><td>Pin one coin instead of the top runner</td></tr>
+    <tr><td><code>&amp;rotate=8</code></td><td>Cycle through the coins every 8 seconds</td></tr>
+    <tr><td><code>&amp;side=left</code></td><td>Move the card or board to the other side</td></tr>
+    <tr><td><code>&amp;max=6</code></td><td>How many rows the board shows</td></tr>
+    <tr><td><code>&amp;sort=kol</code></td><td>Order by tracked-wallet interest instead of run size</td></tr>
+    <tr><td><code>&amp;refresh=30</code></td><td>Seconds between live price refreshes</td></tr>
+  </table>
+
+  <h2>What keeps it honest</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Prices stay live</h3>
+      <p>The overlay refreshes prices every thirty seconds while it is on air, so a number does not go stale on camera between the morning run and the stream.</p>
+    </div>
+    <div class="card">
+      <h3>Risk is on the row</h3>
+      <p>A coin up 18x that is fading, thinly pooled or held by ten wallets says so on screen. Telling chat what is wrong with a runner is worth more than only showing green.</p>
+    </div>
+    <div class="card">
+      <h3>The junk never arrives</h3>
+      <p>Bundled supply, wash-traded pools, dead pumps and coins with no holders are filtered before anything reaches the overlay, so there is nothing to walk back live.</p>
+    </div>
+    <div class="card">
+      <h3>Chat can act on it</h3>
+      <p>The QR opens the coin in a trading app rather than making anyone copy a contract address off a video.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>Data, not advice — everything shown can go to zero</span>
+  </footer>
+</div>
+
+<script>
+const frame = document.getElementById("frame");
+const buttons = [...document.querySelectorAll("button[data-mode]")];
+const sideBtn = document.getElementById("side");
+let mode = "ticker";
+let side = "right";
+
+function load() {
+  frame.src = `overlay.html?mode=${mode}&side=${side}&refresh=45`;
+}
+buttons.forEach((b) => b.addEventListener("click", () => {
+  buttons.forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  mode = b.dataset.mode;
+  load();
+}));
+sideBtn.addEventListener("click", () => {
+  side = side === "right" ? "left" : "right";
+  sideBtn.setAttribute("aria-pressed", String(side === "left"));
+  load();
+});
+load();
+</script>
+</body>
+</html>
