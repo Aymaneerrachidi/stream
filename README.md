@@ -15,6 +15,21 @@ Four OBS overlays for the daily Solana rundown: a ticker, a leaderboard, a coin 
 
 Extra options: `&coin=WOFL` pins a coin, `&rotate=8` cycles every 8 seconds, `&side=left` moves the panel, `&max=6` sets board rows, `&sort=kol` orders by tracked-wallet interest, `&refresh=30` sets the live price interval.
 
+## Choosing what is on screen
+
+Add `control.html` as a **Custom Browser Dock** (View → Docks → Custom Browser Docks). It lists the day's coins; click one and it is on screen. Prev, next, random, a 10-second auto-cycle, and a hide that clears every overlay at once without touching your scene.
+
+Docks and browser sources share one origin inside OBS, so the dock writes the state and the overlays read it. No server, no account, no latency, and it keeps working with the internet down.
+
+## Your two scenes
+
+| Scene | Where the panel goes | Source |
+| --- | --- | --- |
+| Camera | You are centre-right, so it goes left onto the wall | `overlay.html?mode=card&at=tl` |
+| Trading | The terminal fills the frame, so it tucks into a corner for the segment | `overlay.html?mode=card&at=br` |
+
+The ticker suits either, since it sits along the very bottom.
+
 ## Adding it to OBS
 
 1. **Sources → + → Browser**

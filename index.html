@@ -140,6 +140,32 @@ footer{margin-top:46px;padding-top:16px;border-top:3px solid var(--ink);
     </div>
   </div>
 
+  <h2>Choosing what is on screen</h2>
+  <p class="note" style="margin-bottom:14px">Add <code style="background:var(--ink);color:var(--paper);padding:2px 6px">control.html</code> as a <b>Custom Browser Dock</b> in OBS (View → Docks → Custom Browser Docks) and it sits beside your scenes. Click a coin and it is on screen. Prev, next, random, a 10-second auto-cycle, and a hide that clears every overlay at once without touching your scene.</p>
+  <div class="scene" style="aspect-ratio:auto;height:520px;display:grid;grid-template-columns:290px 1fr">
+    <iframe src="control.html" title="Control dock" style="position:relative;border-right:2px solid #000"></iframe>
+    <div style="position:relative">
+      <div class="mock"><div class="glow"></div><div class="grid"></div>
+        <span class="tag">Scene — placeholder</span></div>
+      <iframe src="overlay.html?mode=card&amp;refresh=45" title="Overlay following the dock"></iframe>
+    </div>
+  </div>
+  <p class="note">This is the real dock driving the real overlay. Click a coin on the left and watch the right. It talks over OBS's own browser storage, so there is no server and nothing to log into.</p>
+
+  <h2>Your two scenes</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Camera scene</h3>
+      <p>You sit centre-right, so the panel goes to the left where the wall is. The ticker along the bottom stays clear of you entirely.</p>
+      <code>?mode=card&amp;at=tl</code>
+    </div>
+    <div class="card">
+      <h3>Trading scene</h3>
+      <p>The terminal fills the frame and the camera is bottom-left, so there is no permanently free space. The panel tucks into a corner and you show it only for the segment.</p>
+      <code>?mode=card&amp;at=br</code>
+    </div>
+  </div>
+
   <h2>Putting it in OBS</h2>
   <ol class="steps">
     <li><b>Sources</b> → <kbd>+</kbd> → <b>Browser</b>.</li>
@@ -147,6 +173,7 @@ footer{margin-top:46px;padding-top:16px;border-top:3px solid var(--ink);
     <li>Set <b>Width</b> and <b>Height</b> to your canvas size — 1920 × 1080, or 2560 × 1440.</li>
     <li>Tick <b>Shutdown source when not visible</b> and <b>Refresh browser when scene becomes active</b>.</li>
     <li>Add one source per look, then show and hide them like any other source.</li>
+    <li>For live control: <b>View → Docks → Custom Browser Docks</b>, add <code>control.html</code>.</li>
   </ol>
   <p class="note">Switching scenes is the control — there is no second app to run and nothing to log into.</p>
 
@@ -158,6 +185,7 @@ footer{margin-top:46px;padding-top:16px;border-top:3px solid var(--ink);
     <tr><td><code>&amp;side=left</code></td><td>Move the card or board to the other side</td></tr>
     <tr><td><code>&amp;max=6</code></td><td>How many rows the board shows</td></tr>
     <tr><td><code>&amp;sort=kol</code></td><td>Order by tracked-wallet interest instead of run size</td></tr>
+    <tr><td><code>&amp;at=tl</code></td><td>Pin the panel to a corner: tl, tr, bl, br</td></tr>
     <tr><td><code>&amp;refresh=30</code></td><td>Seconds between live price refreshes</td></tr>
   </table>
 
